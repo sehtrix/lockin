@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Naučené prezentácie</title>
+<meta name="claude:search" content="Jednoduché počítadlo naučených prezentácií od 0 do 21. Človek klikne na jedno veľké tlačidlo a obrovské percento stúpne, farba pozadia sa dvíha odspodu, mení sa z červenej cez žltú na zelenú, pri 100 % je z nej pohyblivá dúha a spustí sa párty s tučniakmi, disko guľou, nekonečnými konfetami a 8-bitovou hudbou, pri každom kliku vyletia konfety a zaznie párty zvuk. Malé tlačidlo vpravo hore počítadlo vynuluje. Progress tracker, study counter, percentage tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#111,#fff);--p:0;--fill:hsl(calc(var(--p)*125) 90% 58%);--btn:light-dark(#111,#fff);--on:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;overflow:hidden}
+#fill{position:fixed;inset:0;background:var(--fill);transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.2,.8,.2,1),background-color .5s;overflow:hidden}
+#fill::after{content:"";position:absolute;inset:0 auto 0 0;width:200%;opacity:0;transition:opacity .6s;--a:#ff5252;--b:#ff9f2e;--c:#ffe03a;--d:#3ddc68;--e:#35b6ff;--f:#a678ff;--g:#ff6ac1;
+background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--d),var(--e),var(--f),var(--g),var(--a),var(--b),var(--c),var(--d),var(--e),var(--f),var(--g),var(--a))}
+#fill.max::after{opacity:1;animation:duha 6s linear infinite}
+@keyframes duha{from{transform:translateX(-50%)}to{transform:none}}
+main{position:relative;height:100%;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(24px,6vh,64px)}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:6px}
+#pct{background:none;color:inherit;padding:0;font-size:min(42vw,55vh);line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums;-webkit-text-stroke:.07em light-dark(transparent,#151515);paint-order:stroke fill}
+#add{background:var(--btn);color:var(--on);width:min(100%,460px);min-height:88px;padding:16px 28px;border-radius:20px;font-size:clamp(24px,6vw,34px);line-height:1.1}
+#add:active{transform:scale(.97)}
+#add:disabled{cursor:default;transform:none}
+#reset{position:fixed;top:12px;right:12px;z-index:2;min-height:44px;padding:0 16px;border-radius:12px;background:light-dark(transparent,#151515);color:inherit;font-size:18px}
+#reset:hover,#reset.ask{background:var(--btn);color:var(--on)}
+#conf{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#music{display:none;position:fixed;top:12px;left:12px;z-index:2;min-height:44px;padding:0 16px;border-radius:12px;background:#151515;color:#fff;font-size:18px}
+.party #music{display:block}
+#party{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.party #party{display:block}
+#beams{position:absolute;left:50%;top:9vh;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;border-radius:50%;background:repeating-conic-gradient(#fff6 0 9deg,#fff0 9.4deg 30deg);animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ball{position:absolute;left:50%;top:0;width:clamp(76px,15vh,150px);transform:translateX(-50%);animation:drop 1s cubic-bezier(.3,1.5,.6,1)}
+@keyframes drop{from{transform:translate(-50%,-110%)}}
+.pg{position:absolute;width:clamp(104px,20vmin,210px);transform:var(--show);animation:peek var(--t) var(--d) ease-in-out infinite backwards}
+.pg svg{display:block;width:100%;transform-origin:50% 90%;animation:sway .909s ease-in-out infinite alternate}
+.wing{transform-box:fill-box;transform-origin:50% 8%;animation:flap .4545s ease-in-out infinite alternate}
+.wing.r{animation-name:flapr}
+@keyframes peek{0%,8%,92%,100%{transform:var(--hide)}22%,78%{transform:var(--show)}}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes flap{from{transform:rotate(8deg)}to{transform:rotate(58deg)}}
+@keyframes flapr{from{transform:rotate(-8deg)}to{transform:rotate(-58deg)}}
+.party #pct{font-size:min(37vw,50vh);animation:bop .909s ease-in-out infinite}
+.party #add{animation:bop .909s .4545s ease-in-out infinite}
+@keyframes bop{0%,50%,100%{transform:none}25%{transform:scale(1.05) rotate(-2deg)}75%{transform:scale(1.05) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="fill"></div>
+<div id="party" aria-hidden="true"><div id="beams"></div><svg id="ball" viewBox="0 0 100 130"></svg><div id="pgs"></div></div>
+<main>
+<button id="pct" aria-live="polite" title="Klikni pre krok späť">0%</button>
+<button id="add">Naučil som sa ďalšiu</button>
+</main>
+<button id="music">Pustiť hudbu</button>
+<button id="reset">Reset</button>
+<canvas id="conf" aria-hidden="true"></canvas>
+<script>
+{
+const MAX=21,KEY='naucene-prezentacie',$=id=>document.getElementById(id);
+let n=0;
+const cv=$('conf'),cx=cv.getContext('2d'),COL=['#ff3b5c','#1fa2ff','#12c48b','#ff8a00','#8b4dff','#ffffff'];
+let bits=[],raf=0,last=0,drip=0,boom=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const fit=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)};
+addEventListener('resize',fit);fit();
+const run=()=>{if(!raf&&!still.matches){last=performance.now();raf=requestAnimationFrame(tick)}};
+const bit=(x,y,vx,vy,g)=>bits.push({x,y,vx,vy,g,a:Math.random()*6,s:(Math.random()-.5)*16,w:9+Math.random()*9,c:COL[Math.random()*COL.length|0]});
+const tick=t=>{
+  const dt=Math.min(.04,(t-last)/1000);last=t;
+  const on=n===MAX;
+  if(on){
+    for(drip+=dt*Math.min(110,innerWidth/7);drip>1;drip--)bit(Math.random()*innerWidth,-20,(Math.random()-.5)*160,120,330);
+    if((boom-=dt)<0){boom=1.8;for(let i=0;i<70;i++){const l=i%2,v=700+Math.random()*900,a=.9+Math.random()*.5;bit(l?0:innerWidth,innerHeight,(l?1:-1)*Math.cos(a)*v,-Math.sin(a)*v,1100)}}
+  }
+  cx.clearRect(0,0,cv.width,cv.height);
+  bits=bits.filter(b=>b.y<innerHeight+30);
+  for(const b of bits){
+    b.vy+=b.g*dt;b.vx*=1-1.2*dt;b.vy*=1-1.2*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.s*dt;
+    cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.scale(1,Math.cos(b.a*1.7));
+    cx.fillStyle=b.c;cx.fillRect(-b.w/2,-b.w/4,b.w,b.w/2);cx.restore();
+  }
+  raf=on||bits.length?requestAnimationFrame(tick):0;
+};
+
+const load=()=>{try{const v=parseInt(localStorage.getItem(KEY),10);if(v>=0&&v<=MAX)n=v}catch(e){}};
+const HATS=[['#ff3b5c','#ffe03a'],['#1fa2ff','#ffffff'],['#8b4dff','#3ddc68'],['#ff8a00','#1fa2ff']];
+const penguin=([a,b])=>`<svg viewBox="0 0 120 170">
+<path class="wing" d="M24 78C8 92 4 116 12 132c10-6 18-26 20-44z" fill="#1b2340"/>
+<path class="wing r" d="M96 78c16 14 20 38 12 54-10-6-18-26-20-44z" fill="#1b2340"/>
+<path d="M60 30c-27 0-38 22-39 52-1 18-6 34-3 54 2 18 18 28 42 28s40-10 42-28c3-20-2-36-3-54-1-30-12-52-39-52z" fill="#2a3560"/>
+<path d="M60 30c27 0 38 22 39 52 1 18 6 34 3 54-2 18-18 28-42 28 22-8 30-30 28-60-1-34-8-62-28-74z" fill="#1b2340"/>
+<path d="M60 66c-9-12-28-9-29 9 0 9 4 14 2 24-6 34 4 56 27 56s33-22 27-56c-2-10 2-15 2-24-1-18-20-21-29-9z" fill="#fff"/>
+<circle cx="46" cy="72" r="6" fill="#111"/><circle cx="74" cy="72" r="6" fill="#111"/><circle cx="48" cy="70" r="2" fill="#fff"/><circle cx="76" cy="70" r="2" fill="#fff"/>
+<ellipse cx="37" cy="84" rx="6" ry="4" fill="#ffb3c4"/><ellipse cx="83" cy="84" rx="6" ry="4" fill="#ffb3c4"/>
+<path d="M48 82q12-8 24 0-12 5-24 0z" fill="#ffa21f"/><path d="M50 84q10 14 20 0-10 4-20 0z" fill="#d9650a"/>
+<path d="M40 36 64 2l18 36q-21-8-42-2z" fill="${a}"/><path d="M50 22l7-10 15 8 5 9z" fill="${b}"/><circle cx="64" cy="4" r="6" fill="${b}"/></svg>`;
+const L=['left:0','translateX(-110%) rotate(8deg)','translateX(-22%) rotate(30deg)'],R=['right:0','translateX(110%) rotate(-8deg)','translateX(22%) rotate(-30deg)'],
+B=['bottom:0','translateY(115%)','translateY(34%)'];
+$('pgs').innerHTML=[[L,'top:11%',5,0],[R,'top:17%',6,1.2],[L,'bottom:9%',5.6,2],[R,'bottom:12%',4.8,.5],[B,'left:24%',5.2,1],[B,'right:22%',6.2,2.6]]
+.map(([[e,h,w],pos,t,d],i)=>`<div class="pg" style="${e};${pos};--hide:${h};--show:${w};--t:${t}s;--d:${d}s">${penguin(HATS[i%4])}</div>`).join('');
+{let t='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)t+=`<rect x="${10+x*10}" y="${40+y*10}" width="9" height="9" fill="${['#f4f7ff','#b9c6ea','#8c9bd0','#dfe7ff','#ff9fd0','#9fe6ff','#6d7bb5'][(x*3+y*5+(x*y)%4)%7]}"/>`;
+$('ball').innerHTML=`<clipPath id="bc"><circle cx="50" cy="80" r="39"/></clipPath><path d="M50 0v42" stroke="#151515" stroke-width="3"/><circle cx="50" cy="80" r="41" fill="#3c4678"/><g clip-path="url(#bc)">${t}<path d="M50 119a39 39 0 0 0 39-39c0-16-8-28-18-34 8 30-6 58-46 62 7 7 16 11 25 11z" fill="#1b2340" opacity=".35"/></g><path d="M34 52l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/>`}
+// Vlastná melódia (pôvodná), MIDI noty po osminách, 0 = pauza
+const MEL=[76,0,79,76,72,0,74,76, 81,0,79,76,72,0,0,74, 77,0,76,77,81,0,79,77, 74,0,79,0,83,81,79,0,
+ 84,0,79,76,79,0,76,72, 83,0,79,76,71,0,74,76, 77,81,84,0,81,0,77,81, 79,0,83,0,86,0,0,79];
+const CH=[[48,64,67],[45,60,64],[41,57,60],[43,59,62],[48,64,67],[40,59,64],[41,57,60],[43,59,62]];
+const EI=60/132/2;
+let ac=null,out,noise,playing=false,quiet=false,timer=0,pos=0,when=0;
+const note=(type,m,t,len,v,to)=>{
+  const o=ac.createOscillator(),g=ac.createGain(),f=440*2**((m-69)/12);
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(out);o.start(t);o.stop(t+len+.02);
+};
+const hit=(t,len,v,hz)=>{
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;f.type='highpass';f.frequency.value=hz;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+len+.02);
+};
+const plan=()=>{
+  if(when<ac.currentTime)when=ac.currentTime+.05;
+  while(when<ac.currentTime+.25){
+    const i=pos%64,c=CH[i>>3],e=i%8,round=Math.floor(pos/64)%2,m=MEL[i];
+    if(m){note('square',m,when,EI*1.5,.16);if(round)note('triangle',m+12,when,EI*1.2,.16)}
+    if(e%2===0){note('triangle',c[0]+(e%4?12:0),when,EI*1.6,.42);note('sine',60,when,.14,.7,45)}
+    else{note('square',c[1],when,EI*.6,.06);note('square',c[2],when,EI*.6,.06);hit(when,.05,.16,7000)}
+    if(e===2||e===6)hit(when,.13,.28,1500);
+    pos++;when+=EI;
+  }
+};
+const label=()=>{$('music').textContent=playing?'Vypnúť hudbu':'Pustiť hudbu'};
+const audio=()=>{
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    out=ac.createGain();out.gain.value=0;out.connect(ac.createDynamicsCompressor()).connect(ac.destination);
+    noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  ac.resume();
+};
+const play=()=>{
+  if(playing)return;
+  try{audio();out.gain.cancelScheduledValues(0);out.gain.value=.45;pos=0;when=0;playing=true;plan();timer=setInterval(plan,60)}catch(e){playing=false}
+  label();
+};
+const stop=()=>{if(!playing)return;playing=false;clearInterval(timer);out.gain.cancelScheduledValues(0);out.gain.value=0;label()};
+$('music').onclick=()=>{quiet=playing;playing?stop():play()};
+document.addEventListener('visibilitychange',()=>{if(playing)document.hidden?ac.suspend():ac.resume()});
+const party=on=>{
+  if(on===document.documentElement.classList.contains('party'))return;
+  document.documentElement.classList.toggle('party',on);
+  if(on)run();else stop();
+};
+const draw=()=>{
+  $('pct').textContent=Math.round(n/MAX*100)+'%';
+  $('fill').style.transform=`scaleY(${n/MAX})`;
+  document.documentElement.style.setProperty('--p',Math.max(0,n-1)/(MAX-2));
+  $('fill').classList.toggle('max',n===MAX);
+  party(n===MAX);
+  $('add').disabled=n===MAX;
+  $('add').textContent=n===MAX?'Hotovo':'Naučil som sa ďalšiu';
+};
+const save=v=>{n=Math.min(MAX,Math.max(0,v));try{localStorage.setItem(KEY,n)}catch(e){}draw()};
+const step=d=>{load();save(n+d)};
+const confetti=k=>{
+  if(still.matches)return;
+  const r=$('add').getBoundingClientRect();
+  for(let i=0;i<k;i++){const a=-Math.PI/2+(Math.random()-.5)*2,v=500+Math.random()*900;bit(r.left+Math.random()*r.width,r.top,Math.cos(a)*v,Math.sin(a)*v,1100)}
+  bits=bits.slice(-900);run();
+};
+// Párty zvuky, všetky sa tvoria priamo v prehliadači
+let fx=null;
+const tone=(type,f,to,at,len,v)=>{
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(fx);o.start(t);o.stop(t+len+.02);
+};
+const puff=(at,len,v,hz,q=.8)=>{
+  const t=ac.currentTime+at,b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  b.buffer=noise;b.loop=true;f.type='bandpass';f.frequency.value=hz;f.Q.value=q;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  b.connect(f).connect(g).connect(fx);b.start(t,Math.random()*.2);b.stop(t+len+.02);
+};
+const popper=(at=0,v=1)=>{tone('sine',520,190,at,.07,.18*v);puff(at,.07,.9*v,1800);puff(at+.04,.4,.22*v,5200)};
+const horn=(f,at,len)=>{
+  const t=ac.currentTime+at,o=ac.createOscillator(),w=ac.createOscillator(),wg=ac.createGain(),l=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(f*.8,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);
+  w.frequency.value=26;wg.gain.value=f*.025;w.connect(wg).connect(o.frequency);l.type='lowpass';l.frequency.value=2600;
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.3,t+.03);g.gain.setValueAtTime(.3,t+len*.75);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(l).connect(g).connect(fx);o.start(t);w.start(t);o.stop(t+len+.02);w.stop(t+len+.02);
+};
+const PENTA=[0,2,4,7,9],up=i=>523.25*2**((PENTA[i%5]+12*Math.floor(i/5))/12);
+const FX={
+  // cinknutie je s každou prezentáciou o tón vyššie
+  add(){popper();const i=(n-1)*.5|0;[0,1,2].forEach(k=>tone('triangle',up(i+k),up(i+k),.05+k*.07,.3,.3))},
+  max(){[0,.13,.3,.5,.75].forEach((t,i)=>popper(t,1-i*.1));horn(392,.1,.22);horn(392,.36,.22);horn(523.25,.62,.9);horn(659.25,.64,.88);for(let i=0;i<10;i++)tone('triangle',up(i),up(i),.65+i*.06,.4,.16)},
+  undo(){tone('triangle',620,210,.02,.4,.9)},
+  ask(){tone('triangle',440,440,0,.12,.35);tone('triangle',587,587,.13,.2,.35)},
+  reset(){tone('triangle',900,110,0,.6,.45);puff(0,.5,.12,900)}
+};
+const sfx=k=>{
+  try{audio();if(!fx){fx=ac.createGain();fx.gain.value=.6;fx.connect(ac.createDynamicsCompressor()).connect(ac.destination)}FX[k]()}catch(e){}
+};
+let ask=0;
+const calm=()=>{clearTimeout(ask);ask=0;$('reset').textContent='Reset';$('reset').classList.remove('ask')};
+$('reset').onclick=()=>{
+  if(ask){calm();save(0);sfx('reset');return}
+  $('reset').textContent='Naozaj?';$('reset').classList.add('ask');ask=setTimeout(calm,3000);sfx('ask');
+};
+$('add').onclick=()=>{step(1);confetti(n===MAX?350:90);sfx(n===MAX?'max':'add');if(n===MAX&&!quiet)play()};
+$('pct').onclick=()=>{if(n){step(-1);sfx('undo')}};
+addEventListener('storage',()=>{load();draw()});
+load();draw();
+}
+</script>
+</body>
+</html>
